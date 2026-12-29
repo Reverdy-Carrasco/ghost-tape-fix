@@ -1,0 +1,26 @@
+{
+  "about": "A tape plays only what its clips show: the sound of an earlier tape, left on tracks without clips, is taken out when a tape is loaded. No option, no page.",
+  "name": "ghost tape fix",
+  "version": 1,
+  "interface": 1,
+  "build": "ghost_tape_fix_v1",
+  "sources": [
+    "examples/ghost-tape-fix/ghost_tape_fix.cpp",
+    "examples/ghost-tape-fix/ghost_tape_fix_table.s",
+    "examples/ghost-tape-fix/ghost_tape_fix_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null,
+  "card": {
+    "level": 1,
+    "frame": null,
+    "pick": null,
+    "pictures": false
+  }
+}

@@ -1,0 +1,52 @@
+{
+ "schema": 2,
+ "id": "op1f-1.7.3-ghost-tape-fix",
+ "device": "OP-1 Field",
+ "firmware_version": "1.7.3+0",
+ "cpu": "bf703",
+ "about": [
+  "The two places where the pack `ghost tape fix` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file."
+ ],
+ "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
+ "stock_bytes": 2079016,
+ "module_base": "0x8d2e4234",
+ "reserved_bytes": 2097152,
+ "patches": [
+  {
+   "address": "0x8d4eeca0",
+   "length": 8,
+   "sum": "0xa7771cab",
+   "group": "ghost tape fix",
+   "name": "In the load of a tape's clips: the last call, which drops the copy of the clips' list."
+  },
+  {
+   "address": "0x8fcbbefc",
+   "length": 8,
+   "sum": "0x49852c40",
+   "group": "ghost tape fix",
+   "name": "In the disk mode, a tape folder made: the call that makes the new tape's files."
+  }
+ ],
+ "image": [],
+ "tables": [
+  {
+   "file": "examples/ghost-tape-fix/ghost_tape_fix_table.s",
+   "part": "ghost tape fix",
+   "symbol": "op1f_boot_table",
+   "entries": [
+    {
+     "address": "0x8d4eeca0",
+     "form": "call",
+     "target": "ghost_tape_fix_loaded",
+     "does": "Takes out of the tape's block map what no clip reaches, then drops the list."
+    },
+    {
+     "address": "0x8fcbbefc",
+     "form": "call",
+     "target": "ghost_tape_fix_folder",
+     "does": "Makes the new tape's files with an empty block map."
+    }
+   ]
+  }
+ ]
+}
