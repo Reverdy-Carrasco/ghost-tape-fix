@@ -20,6 +20,11 @@
 // Nothing is taken out unless every clip of the tape's file was read: a file without a list of clips, or with a clip
 // the firmware refused, leaves the map as it is. Such a tape is marked too: the firmware drops a refused clip from the
 // file at its next change of the list, and a later load would take that clip's sound for an old one.
+//
+// 5. A file cut short (a damaged disk, half a tape.json sent) is neither repaired nor marked. The firmware keeps what it
+//    could read of it, and a cut inside the last clip read can leave a list that looks whole. It writes a document with
+//    its members in the order of their names, so "tape_type" stands behind "clips", and never adds that member itself:
+//    a document without it is not a whole one, also once the firmware has saved what was left of it.
 
 #include "build_r6e_card.h"
 
@@ -84,6 +89,7 @@ enum : unsigned {
 static const unsigned* const FILE_STOCK = (const unsigned*)0x8491a28cu;
 
 static const char MARK[] = "ghost_tape_fix";                              // the member of tapeNN.json: 1 once repaired
+static const char LAST[] = "tape_type";                                   // a member every whole document has, behind "clips"
 static const char LOG[] = "ghost_tape_fix.cpp";
 
 struct Json { unsigned words[4]; };
@@ -95,6 +101,11 @@ static int marked(const void* doc) {
     if (((const unsigned char*)doc)[4] != JSON_OBJECT || !JSON_HAS(doc, MARK)) return 0;
     const void* mark = JSON_GET(doc, MARK);
     return ((const unsigned char*)mark)[4] == JSON_WHOLE && JSON_INT(mark) == 1;
+}
+
+// A document that was read past its clips.
+static int whole(const void* doc) {
+    return ((const unsigned char*)doc)[4] == JSON_OBJECT && JSON_HAS(doc, LAST);
 }
 
 static unsigned kept[TRACKS][WORDS];
@@ -144,7 +155,10 @@ static int repair(const unsigned char* list) {
 // In the place of the last call of clips_load, which drops its copy of the document's "clips".
 extern "C" void ghost_tape_fix_loaded(unsigned char* list) OP1F_NAMED("ghost_tape_fix_loaded");
 extern "C" void ghost_tape_fix_loaded(unsigned char* list) {
-    if (!marked(TAPE_DOC()) && repair(list)) {
+    const void* doc = TAPE_DOC();
+    if (!whole(doc)) {
+        op1f_log(2, LOG, 3, "ghost tape fix: the tape's file is cut short, left as it is");
+    } else if (!marked(doc) && repair(list)) {
         Json one;
         JSON_NUMBER(&one, 1);
         DOC_SET(TAPE_DB, MARK, &one);

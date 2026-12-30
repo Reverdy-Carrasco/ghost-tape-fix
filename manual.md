@@ -18,5 +18,6 @@ The repair stays if you remove the pack.
 ## Good to know
 
 - If you recorded over old sound before, up to about 0.4 seconds of it can remain on each side of the clip.
+- If a tape's file is cut short, for example a `tape.json` copied halfway, the pack leaves the tape alone. Copy the whole file again, and the tape is repaired.
 - To keep a cut take, don't copy anything to that tape from a computer: the next repair would take it out.
 - Old sound already mixed into a clip stays in it.

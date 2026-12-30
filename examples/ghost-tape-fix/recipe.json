@@ -1,9 +1,9 @@
 {
   "about": "A tape plays only what its clips show: the sound of an earlier tape, left on tracks without clips, is taken out once a tape, and again after a computer wrote to it. No option, no page.",
   "name": "ghost tape fix",
-  "version": 2,
+  "version": 3,
   "interface": 1,
-  "build": "ghost_tape_fix_v2",
+  "build": "ghost_tape_fix_v3",
   "sources": [
     "examples/ghost-tape-fix/ghost_tape_fix.cpp",
     "examples/ghost-tape-fix/ghost_tape_fix.s",
