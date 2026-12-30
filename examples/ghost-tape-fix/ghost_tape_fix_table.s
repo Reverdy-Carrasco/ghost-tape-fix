@@ -10,8 +10,10 @@
 .global op1f_boot_table
 .type op1f_boot_table, STT_OBJECT
 op1f_boot_table:
-    .long 0x00000012, 0x8d4eeca0, ghost_tape_fix_loaded, 0xa7771cab, 0    /* Takes out of the tape's block map what no clip reaches, then drops the list. */
+    .long 0x00000012, 0x8d4eeca0, ghost_tape_fix_loaded, 0xa7771cab, 0    /* Once a tape: takes out of its block map what no clip reaches, and marks it; then drops the list. */
     .long 0x00000012, 0x8fcbbefc, ghost_tape_fix_folder, 0x49852c40, 0    /* Makes the new tape's files with an empty block map. */
+    .long 0x00000012, 0x8fcad9f8, ghost_tape_fix_track_here, 0xffcf3c15, 0    /* Takes the tape's mark off its file, then the same call. */
+    .long 0x00080014, 0x8fcbb820, ghost_tape_fix_json, 0x95617d00, ghost_tape_fix_json_stock    /* Gives the file object a close that takes the mark off a tape.json just sent. */
 .size op1f_boot_table, .-op1f_boot_table
 .global op1f_boot_table_end
 .type op1f_boot_table_end, STT_OBJECT

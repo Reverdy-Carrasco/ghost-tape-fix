@@ -1,3 +1,4 @@
 {"changes": [
+  {"version": 2, "date": "2026-12-30", "items": ["A tape is repaired once, then again only after a computer has written to it.", "A take cut by a freeze or a power loss stays on the tape.", "Undo steps are kept when you come back from a scratch tape."]},
   {"version": 1, "date": "2026-12-30", "items": ["Tapes imported over MTP no longer play an older tape on their empty tracks.", "Tapes that already have the problem are repaired when you load them."]}
 ]}

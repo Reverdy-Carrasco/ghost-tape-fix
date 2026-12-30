@@ -16,7 +16,8 @@ The OP-1 Field keeps two lists for each tape: the clips you see, and a map of th
 ## What the pack does
 
 - **When a tape folder is made over MTP**, its map starts empty, as with the unit's own NEW.
-- **When a tape is loaded**, at start or from the list, the parts of the map that no clip reaches are taken out. Tapes that already have the problem are repaired the first time you load them.
+- **The first time a tape is loaded**, at start or from the list, the parts of the map that no clip reaches are taken out. The pack then marks the tape as repaired and leaves it alone.
+- **When a computer writes to a tape** (a track or `tape.json`), the mark goes, and the next load repairs the tape again. Reading from it changes nothing.
 
 The repair is saved with the tape: it stays if you remove the pack.
 
@@ -34,31 +35,35 @@ There is nothing to set. If the unit does not start, hold `Help` at boot to disa
 
 - The map works in pieces of 0.37 seconds. If you recorded over old sound before you installed the pack, up to about 0.4 seconds of it can remain on each side of the clip.
 - Old sound already mixed into a clip stays in it.
-- If the tape's file has no list of clips, or has a clip the OS refuses, the pack leaves the map as it is.
-- If the unit loses power before a new recording's clip is saved, the recording has no clip and is taken out at the next load.
+- If the tape's file has no list of clips, or has a clip the OS refuses, the pack leaves the map as it is, and marks the tape.
+- A take cut by a freeze or a power loss has sound but no clip. On a repaired tape the pack leaves it there, and it plays as without the pack. It is taken out if a computer then writes to that tape, or if it was already there before the tape's first repair.
+- After a repair, a lift's undo works as usual, also with `scratch tape`.
 
 ## State
 
-**Version 1, 30 December 2026.** Works on one OP-1 Field. In the [op1emu](https://github.com/atticusmas/op1emu) emulator:
+**Version 2, 30 December 2026.** Works on one OP-1 Field: an import with empty tracks, a take cut by switching the unit off, and an undo after a trip to `scratch tape`. In the [op1emu](https://github.com/atticusmas/op1emu) emulator:
 
 | Case | Without the pack | With the pack |
 |---|---|---|
 | One track sent to a new folder, in a place used before | tracks 2 to 4 keep the old tape | tracks 2 to 4 are empty |
-| Empty WAV sent over a recorded track | the clip goes, the sound stays | both go |
-| Clips removed by hand from `tape.json` | the sound plays | silence |
-| Drop with OVERDUB (`tape operations`) over old sound | old sound mixed in | only the clip below is mixed in |
-| New recording, then a restart | not tested | clip and sound unchanged |
+| Empty WAV sent over a recorded track of a repaired tape | the clip goes, the sound stays | both go |
+| `tape.json` sent to a repaired tape, itself with the mark | old sound stays | old sound goes |
+| Take cut while recording, then a restart | the take plays | the take plays |
+| Lift, `scratch tape` and back, undo | the clip is back | the clip is back |
+| Files only read from a repaired tape | nothing changes | nothing changes |
 
-Also tested with `8 tracks`, `tape recall`, `tape operations` and `tape tricks` installed. Not tested: old sound on tracks 5 to 8 of `8 tracks`, and `vtape`.
+Imports also tested with `8 tracks`, `op-1 tape`, `scratch tape`, `tape recall`, `tape automation`, `tape operations`, `tape tricks`, `tape mixdowns`, `mtp mode fix` and `disk mode fix` installed together. Not tested: old sound on tracks 5 to 8 of `8 tracks`, and `vtape`.
 
 ## How it works
 
-The pack changes two calls of OS 1.7.3:
+The pack changes four places of OS 1.7.3:
 
 | Address | Role |
 |---|---|
-| `0x8d4eeca0` | End of the load of a tape's clips. Each piece of the map that no clip reaches, with a margin of 1,024 frames for the fades, is taken out by the OS's own function (`0x8fc22750`), with the tape's lock held |
+| `0x8d4eeca0` | End of the load of a tape's clips. If the tape has no mark, each piece of the map that no clip reaches, with a margin of 1,024 frames for the fades, is taken out by the OS's own function (`0x8fc22750`), with the tape's lock held. The tape is then marked: `"ghost_tape_fix": 1` in its `tapeNN.json` |
 | `0x8fcbbefc` | A tape folder is made over MTP. The OS asks for the new tape's files (`0x8d4fb720`) without emptying the map; the pack asks for an empty one |
+| `0x8fcad9f8` | A track is opened for writing over MTP. The pack sets the tape's mark to 0 |
+| `0x8fcbb820` | The file object of a `tape.json` is made for MTP. The pack gives it a close of its own, which sets the mark to 0 in a file just sent |
 
 The recorded audio itself is not written to. Its storage becomes free for new recordings.
 
@@ -78,7 +83,7 @@ python3 -I tools/pack_build.py build3 \
     --out "out/ghost tape fix.pack"
 ```
 
-Built with open-field commit `f30430a` and open-xy commit `f10f6bd`.
+Built with open-field commit `498264e` and open-xy commit `f10f6bd`.
 
 No firmware binary is in this repository.
 

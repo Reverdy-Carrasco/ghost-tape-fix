@@ -16,7 +16,7 @@ op1f_card_ghost_tape_fix_level:
 .global op1f_card_ghost_tape_fix
 .type op1f_card_ghost_tape_fix, STT_OBJECT
 op1f_card_ghost_tape_fix:
-    .long 0x44524143, 44, 1, 1
+    .long 0x44524143, 44, 1, 2
     .ascii "ghost tape fix"
     .fill 2, 1, 0
     .long 0
